@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Điện Biên Phủ Trên Không — 1972</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ── Starfield (background layer) ────────────────────────── -->
+<canvas id="starCanvas"></canvas>
+
+<!-- ══════════════════════════════════════════════════════════
+     LOADING OVERLAY
+══════════════════════════════════════════════════════════════ -->
+<div id="loadingOverlay" class="loading-overlay visible" aria-live="polite" aria-busy="true">
+  <div class="loading-panel">
+    <div class="loading-title">ĐANG TẢI TÀI NGUYÊN…</div>
+    <div class="loading-sub" id="loadingSub">Chuẩn bị chiến trường</div>
+    <div class="loading-bar">
+      <div class="loading-bar-fill" id="loadingBarFill" style="width: 0%"></div>
+    </div>
+    <div class="loading-foot" id="loadingPct">0%</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MENU SCREEN
+══════════════════════════════════════════════════════════════ -->
+<div id="menuScreen" class="screen active">
+  <div class="menu-wrapper">
+    <div class="menu-badge">Chiến dịch phòng không · Hà Nội · 1972</div>
+
+    <div class="menu-title">
+      Điện Biên Phủ<br>
+      <span class="line2">Trên Không</span>
+    </div>
+
+    <div class="menu-divider"></div>
+    <div class="menu-year">18 – 29 · XII · 1972</div>
+
+    <div class="menu-buttons">
+      <button class="menu-btn primary" onclick="showScreen('game')">
+        ▶&nbsp;&nbsp;Chiến Đấu
+      </button>
+      <button class="menu-btn" onclick="showScreen('settings')">
+        ⚙&nbsp;&nbsp;Cài Đặt
+      </button>
+      <button class="menu-btn" onclick="showScreen('tutorial')">
+        ☰&nbsp;&nbsp;Hướng Dẫn
+      </button>
+      <button class="menu-btn" onclick="showScreen('about')">
+        ✦&nbsp;&nbsp;Về Trò Chơi
+      </button>
+    </div>
+
+    <div class="menu-hi">Kỷ lục: <span id="menuHiScore">0</span> điểm</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SETTINGS SCREEN
+══════════════════════════════════════════════════════════════ -->
+<div id="settingsScreen" class="screen panel-screen">
+  <div class="panel">
+    <div class="panel-title">⚙ Cài Đặt</div>
+
+    <div class="panel-label">Âm lượng hiệu ứng</div>
+    <div class="vol-row">
+      <span class="vol-icon" id="volIcon">🔊</span>
+      <input
+        type="range" id="volumeSlider"
+        min="0" max="100" value="60" step="1"
+        oninput="setVolume(this.value); updateVolIcon(this.value)"
+      />
+      <span class="vol-val"><span id="volumeVal">60</span>%</span>
+    </div>
+
+    <div class="panel-label">Âm lượng nhạc nền</div>
+    <div class="vol-row">
+      <span class="vol-icon" id="musicIcon">🎵</span>
+      <input
+        type="range" id="musicSlider"
+        min="0" max="100" value="50" step="1"
+        oninput="setMusicVolume(this.value); updateMusicIcon(this.value)"
+      />
+      <span class="vol-val"><span id="musicVal">50</span>%</span>
+    </div>
+
+    <div class="panel-divider"></div>
+
+    <div class="panel-label">Thống kê</div>
+    <div class="stat-row">Tổng ván đã chơi <span id="statGames">0</span></div>
+    <div class="stat-row">Tổng B-52 bắn hạ <span id="statKills">0</span></div>
+    <div class="stat-row">Điểm cao nhất     <span id="statHi">0</span></div>
+
+    <div class="panel-divider"></div>
+
+    <div class="panel-label" style="margin-bottom:6px;">Đặt lại dữ liệu</div>
+    <button
+      class="back-btn"
+      style="color:#e05050; border-color:#5a2020; margin-top:0; margin-bottom:8px;"
+      onclick="resetData()"
+    >
+      ✕&nbsp; Xóa toàn bộ điểm số
+    </button>
+
+    <button class="back-btn" onclick="showScreen('menu')">← Quay Lại</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     TUTORIAL SCREEN
+══════════════════════════════════════════════════════════════ -->
+<div id="tutorialScreen" class="screen panel-screen">
+  <div class="panel">
+    <div class="panel-title">☰ Hướng Dẫn</div>
+
+    <div class="panel-label" style="margin-bottom:14px;">Điều khiển</div>
+
+    <div class="tut-row">
+      <div class="key-group">
+        <span class="key">A</span>
+        <span class="key">D</span>
+      </div>
+      <div class="tut-desc">Di chuyển pháo <strong style="color:#f0c040">sang trái / sang phải</strong></div>
+    </div>
+
+    <div class="tut-row">
+      <div class="key-group">
+        <span class="key" style="min-width:72px;">SPACE</span>
+      </div>
+      <div class="tut-desc">Bắn đạn pháo phòng không lên trời</div>
+    </div>
+
+    <div class="tut-row">
+      <div class="key-group">
+        <span class="key">P</span>
+      </div>
+      <div class="tut-desc">Tạm dừng / Tiếp tục trận chiến</div>
+    </div>
+
+    <div class="tut-row">
+      <div class="key-group">
+        <span class="key">ESC</span>
+      </div>
+      <div class="tut-desc">Tạm dừng (giống phím P)</div>
+    </div>
+
+    <div class="panel-divider"></div>
+    <div class="panel-label" style="margin-bottom:14px;">Cách chơi</div>
+
+    <div class="tut-row">
+      <span class="tut-icon">✈</span>
+      <div class="tut-desc">
+        <strong style="color:#f0a040;">Pháo đài bay B-52</strong> tự động xuất hiện và bay ngang
+        qua bầu trời Hà Nội. Chúng sẽ thả <em style="color:#e05050;">bom</em> xuống vị trí
+        của bạn.
+      </div>
+    </div>
+
+    <div class="tut-row">
+      <span class="tut-icon">💥</span>
+      <div class="tut-desc">
+        Bắn hạ B-52 để ghi điểm. Từ <strong style="color:#f0c040;">Đợt 5</strong> trở đi,
+        một số máy bay cần <strong style="color:#f0c040;">2 phát đạn</strong> mới rơi.
+      </div>
+    </div>
+
+    <div class="tut-row">
+      <span class="tut-icon">❤</span>
+      <div class="tut-desc">
+        Bạn có <strong style="color:#e05050;">3 mạng</strong>. Bom trúng pháo mất 1 mạng.
+        Sau khi bị đánh, bạn được <strong style="color:#50d080;">bất tử ngắn</strong> để
+        thoát khỏi vùng nguy hiểm.
+      </div>
+    </div>
+
+    <div class="tut-row">
+      <span class="tut-icon">⚡</span>
+      <div class="tut-desc">
+        Trò chơi tăng dần theo <strong style="color:#f0c040;">Đợt</strong> (wave).
+        Máy bay nhanh hơn và xuất hiện dày hơn theo từng đợt.
+      </div>
+    </div>
+
+    <div class="tut-row">
+      <span class="tut-icon">📦</span>
+      <div class="tut-desc">
+        Sau mỗi đợt, một <strong style="color:#c8a840;">thùng tiếp tế</strong> thả dù xuống.
+        Di chuyển pháo chạm vào để mở <strong style="color:#50d080;">câu hỏi trắc nghiệm</strong>.
+        Trả lời đúng sẽ <strong style="color:#e05050;">hồi phục 1 mạng</strong>!
+      </div>
+    </div>
+
+    <button class="back-btn" onclick="showScreen('menu')">← Quay Lại</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     ABOUT SCREEN
+══════════════════════════════════════════════════════════════ -->
+<div id="aboutScreen" class="screen panel-screen">
+  <div class="panel">
+    <div class="panel-title">✦ Về Trò Chơi</div>
+
+    <div class="history-block">
+      <div class="history-date">18 – 29 · XII · 1972</div>
+      <p class="panel-text">
+        <strong>Chiến dịch Linebacker II</strong> — hay còn gọi là
+        <strong>Điện Biên Phủ trên không</strong> — là cuộc tập kích chiến lược
+        bằng máy bay ném bom <em>B-52</em> quy mô lớn nhất trong lịch sử chiến tranh
+        của Mỹ nhằm vào Hà Nội và Hải Phòng.
+      </p>
+    </div>
+
+    <p class="panel-text">
+      Trong <strong>12 ngày đêm</strong> hào hùng, quân và dân Hà Nội đã bắn hạ
+      <strong>34 máy bay B-52</strong> và hàng chục máy bay chiến thuật khác,
+      buộc Mỹ phải ký kết Hiệp định Paris vào tháng 1 năm 1973.
+    </p>
+
+    <div class="panel-divider"></div>
+
+    <div class="panel-label" style="margin-bottom:10px;">Trò chơi</div>
+    <p class="panel-text">
+      Bạn điều khiển <span class="accent">pháo phòng không</span> bảo vệ bầu trời
+      Hà Nội. Tiêu diệt càng nhiều B-52 càng tốt trước khi hết mạng.
+    </p>
+    <p class="panel-text" style="font-size:11px; color:#504030; line-height:1.6;">
+      Phiên bản 1.0 · Lấy cảm hứng từ lịch sử Việt Nam<br/>
+      Assets: Bom.png · MayBayNemBom.png · Phao.png
+    </p>
+
+    <button class="back-btn" onclick="showScreen('menu')">← Quay Lại</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     GAME SCREEN
+══════════════════════════════════════════════════════════════ -->
+<div id="gameScreen" class="screen" style="justify-content: flex-start;">
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-item">ĐIỂM: <span id="scoreDisplay">0</span></div>
+    <div class="hud-center">Điện Biên Phủ Trên Không</div>
+    <div class="hud-item">
+      ĐỢT <span id="waveDisplay">1</span>
+      &nbsp;|&nbsp;
+      <span class="hud-lives" id="livesDisplay">❤❤❤</span>
+    </div>
+  </div>
+
+  <!-- Canvas -->
+  <div id="canvasWrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Wave flash -->
+    <div id="waveFlash">
+      <div class="wave-text" id="waveText">ĐỢT 1</div>
+    </div>
+
+    <!-- Pause overlay -->
+    <div id="pauseOverlay">
+      ⏸ &nbsp; TẠM DỪNG
+    </div>
+
+    <!-- Quiz overlay -->
+    <div id="quizOverlay">
+      <div class="quiz-panel">
+        <div class="quiz-header">
+          <span class="quiz-icon">📦</span>
+          <span class="quiz-title">THÙNG TIẾP TẾ — CÂU HỎI</span>
+        </div>
+        <div class="quiz-divider"></div>
+        <div id="quizQuestion" class="quiz-question">Câu hỏi...</div>
+        <div class="quiz-opts" id="quizOpts">
+          <button class="quiz-opt-btn"></button>
+          <button class="quiz-opt-btn"></button>
+          <button class="quiz-opt-btn"></button>
+        </div>
+        <div id="quizResult" class="quiz-result" style="display:none;"></div>
+        <button id="quizContinueBtn" class="quiz-continue" style="display:none;" onclick="closeQuiz()">
+          ▶ TIẾP TỤC CHIẾN ĐẤU
+        </button>
+      </div>
+    </div>
+
+    <!-- Game Over overlay -->
+    <div id="gameOverOverlay">
+      <div class="go-title">— Trận Chiến Kết Thúc —</div>
+
+      <div class="go-score-label">Điểm của bạn</div>
+      <div class="go-score" id="finalScore">0</div>
+
+      <div class="go-hi">Kỷ lục: <span id="hiScoreDisplay">0</span></div>
+      <div class="go-new-record" id="newRecordMsg" style="display:none;">
+        ★ KỶ LỤC MỚI ★
+      </div>
+
+      <button class="go-btn" onclick="restartGame()">▶ Chơi Lại</button>
+      <button class="go-btn" onclick="showScreen('menu')" style="margin-top:4px;">
+        ⌂ Menu Chính
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Scripts ───────────────────────────────────────────── -->
+<script src="game.js"></script>
+<script>
+  /* Extra helpers called from HTML attributes */
+  function updateVolIcon(v) {
+    const icon = document.getElementById('volIcon');
+    if      (v == 0)  icon.textContent = '🔇';
+    else if (v < 40)  icon.textContent = '🔈';
+    else if (v < 75)  icon.textContent = '🔉';
+    else               icon.textContent = '🔊';
+  }
+
+  function updateMusicIcon(v) {
+    const icon = document.getElementById('musicIcon');
+    if      (v == 0)  icon.textContent = '🔕';
+    else if (v < 40)  icon.textContent = '🎶';
+    else               icon.textContent = '🎵';
+  }
+
+  function resetData() {
+    if (!confirm('Xóa toàn bộ điểm số và thống kê?')) return;
+    ['dbp_hi','dbp_kills','dbp_games','dbp_vol','dbp_mvol'].forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+</script>
+</body>
+</html>
