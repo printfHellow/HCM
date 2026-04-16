@@ -5,31 +5,34 @@
 @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Oswald:wght@400;600;700&display=swap');
 
 /* ── Reset & Base ─────────────────────────────────────────── */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
 :root {
-  --gold:        #f0c040;
-  --gold-dim:    #a07820;
-  --gold-dark:   #3a2800;
-  --red:         #e05050;
-  --green:       #50d080;
-  --bg-deep:     #05050f;
-  --bg-mid:      #0a0a1e;
-  --bg-panel:    #0d0d22;
-  --border:      #2a2a4a;
+  --gold: #f0c040;
+  --gold-dim: #a07820;
+  --gold-dark: #3a2800;
+  --red: #e05050;
+  --green: #50d080;
+  --bg-deep: #05050f;
+  --bg-mid: #0a0a1e;
+  --bg-panel: #0d0d22;
+  --border: #2a2a4a;
   --border-gold: #4a3a10;
-  --text-main:   #e8d5a0;
-  --text-dim:    #806850;
-  --text-muted:  #504030;
-  --font-mono:   'Share Tech Mono', 'Courier New', monospace;
-  --font-display:'Oswald', sans-serif;
+  --text-main: #e8d5a0;
+  --text-dim: #806850;
+  --text-muted: #504030;
+  --font-mono: 'Share Tech Mono', 'Courier New', monospace;
+  --font-display: 'Oswald', sans-serif;
 }
 
-html, body {
+html,
+body {
   width: 100%;
   height: 100%;
   background: var(--bg-deep);
@@ -275,9 +278,18 @@ html, body {
   overflow-y: auto;
 }
 
-.panel::-webkit-scrollbar { width: 4px; }
-.panel::-webkit-scrollbar-track { background: var(--bg-panel); }
-.panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.panel::-webkit-scrollbar {
+  width: 4px;
+}
+
+.panel::-webkit-scrollbar-track {
+  background: var(--bg-panel);
+}
+
+.panel::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}
 
 .panel-title {
   font-family: var(--font-display);
@@ -563,8 +575,15 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 @keyframes blink {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
 }
 
 .go-btn {
@@ -791,7 +810,10 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 /* ── Scrollbar (panel) ────────────────────────────────────── */
-* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
 
 /* ── About: history block ─────────────────────────────────── */
 .history-block {
@@ -814,7 +836,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
   font-size: 12px;
   color: var(--text-dim);
   padding: 6px 0;
-  border-bottom: 1px solid rgba(42,42,74,0.5);
+  border-bottom: 1px solid rgba(42, 42, 74, 0.5);
 }
 
 .stat-row span {

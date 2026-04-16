@@ -7,45 +7,45 @@
 /* ── Constants ────────────────────────────────────────────── */
 const GAME_W = 720;
 const GAME_H = 480;
-const CANNON_SPEED   = 3.8;
-const BULLET_SPEED   = 9;
-const SHOT_COOLDOWN  = 260;   // ms
+const CANNON_SPEED = 3.8;
+const BULLET_SPEED = 9;
+const SHOT_COOLDOWN = 260;   // ms
 const INVINCIBLE_FRAMES = 90;
-const MAX_LIVES      = 3;
-const WAVE_INTERVAL  = 700;   // frames per wave
-const BOMB_FALL_INIT = 2.0;
-const BOMB_FALL_MAX  = 5.5;
-const BOMB_ACCEL     = 0.045;
+const MAX_LIVES = 3;
+const WAVE_INTERVAL = 700;   // frames per wave
+const BOMB_FALL_INIT = 1.3;   // was 2.0 — bom rơi chậm hơn lúc đầu
+const BOMB_FALL_MAX = 5.5;
+const BOMB_ACCEL = 0.030; // was 0.045 — tăng tốc nhẹ hơn
 
 /* ── State ────────────────────────────────────────────────── */
-let gameState    = null;
-let animFrame    = null;
-let keys         = {};
-let lastShot     = 0;
-let lastSpawn    = 0;
-let paused       = false;
-let volume       = 60;
-let musicVolume  = 50;
-let hiScore      = 0;
-let totalKills   = 0;
-let totalGames   = 0;
-let quizActive   = false;   // game pauses while quiz is open
+let gameState = null;
+let animFrame = null;
+let keys = {};
+let lastShot = 0;
+let lastSpawn = 0;
+let paused = false;
+let volume = 60;
+let musicVolume = 50;
+let hiScore = 0;
+let totalKills = 0;
+let totalGames = 0;
+let quizActive = false;   // game pauses while quiz is open
 
 /* ── Images ───────────────────────────────────────────────── */
 const IMG = {
-  bomb:   new Image(),
-  plane:  new Image(),
+  bomb: new Image(),
+  plane: new Image(),
   cannon: new Image(),
   supply: new Image(),
 };
-IMG.bomb.src   = 'Bom.png';
-IMG.plane.src  = 'MayBayNemBom.png';
+IMG.bomb.src = 'Bom.png';
+IMG.plane.src = 'MayBayNemBom.png';
 IMG.cannon.src = 'Phao.png';
 IMG.supply.src = 'SupplyDrop.png';
 
 /* ── Music ────────────────────────────────────────────────── */
 const BGM = new Audio('bgm.mp3');
-BGM.loop   = true;
+BGM.loop = true;
 BGM.volume = 0.5;
 
 // musicVolume already declared at line 28
@@ -99,7 +99,7 @@ function preloadAssets() {
     if (BGM.readyState >= 3) return done(); // HAVE_FUTURE_DATA
     BGM.addEventListener('canplaythrough', done, { once: true });
     BGM.addEventListener('error', done, { once: true });
-    try { BGM.load(); } catch (_) {}
+    try { BGM.load(); } catch (_) { }
   }));
 
   // Fonts (Google fonts)
@@ -115,9 +115,9 @@ function preloadAssets() {
     doneCount++;
     const pct = (doneCount / total) * 100;
     const label =
-      info?.type === 'img'   ? `Đang tải hình ảnh (${doneCount}/${total})` :
-      info?.type === 'audio' ? `Đang tải âm thanh (${doneCount}/${total})` :
-      `Đang hoàn tất (${doneCount}/${total})`;
+      info?.type === 'img' ? `Đang tải hình ảnh (${doneCount}/${total})` :
+        info?.type === 'audio' ? `Đang tải âm thanh (${doneCount}/${total})` :
+          `Đang hoàn tất (${doneCount}/${total})`;
     setLoadingUI(pct, label);
   };
 
@@ -144,7 +144,7 @@ function applyMusicVolume() {
 function playBGM() {
   if (musicVolume === 0) return;
   BGM.currentTime = 0;
-  BGM.play().catch(() => {});
+  BGM.play().catch(() => { });
 }
 
 function stopBGM() {
@@ -321,8 +321,8 @@ function playSound(type) {
 
 /* ── Starfield ────────────────────────────────────────────── */
 const starCanvas = document.getElementById('starCanvas');
-const starCtx    = starCanvas.getContext('2d');
-const STARS      = [];
+const starCtx = starCanvas.getContext('2d');
+const STARS = [];
 
 function initStars() {
   STARS.length = 0;
@@ -353,7 +353,7 @@ function drawStars(frame) {
 }
 
 function resizeStarCanvas() {
-  starCanvas.width  = window.innerWidth;
+  starCanvas.width = window.innerWidth;
   starCanvas.height = window.innerHeight;
   initStars();
   drawStars(0);
@@ -373,7 +373,7 @@ function animStars() {
 animStars();
 
 /* ── Screen Management ────────────────────────────────────── */
-const SCREEN_IDS = ['menuScreen','settingsScreen','tutorialScreen','aboutScreen','gameScreen'];
+const SCREEN_IDS = ['menuScreen', 'settingsScreen', 'tutorialScreen', 'aboutScreen', 'gameScreen'];
 
 function showScreen(name) {
   if (name === 'game' && !assetsReady) {
@@ -397,31 +397,31 @@ function showScreen(name) {
 
 /* ── Persistence ──────────────────────────────────────────── */
 function loadPersisted() {
-  hiScore      = parseInt(localStorage.getItem('dbp_hi')     || '0');
-  volume       = parseInt(localStorage.getItem('dbp_vol')    || '60');
-  musicVolume  = parseInt(localStorage.getItem('dbp_mvol')   || '50');
-  totalKills   = parseInt(localStorage.getItem('dbp_kills')  || '0');
-  totalGames   = parseInt(localStorage.getItem('dbp_games')  || '0');
+  hiScore = parseInt(localStorage.getItem('dbp_hi') || '0');
+  volume = parseInt(localStorage.getItem('dbp_vol') || '60');
+  musicVolume = parseInt(localStorage.getItem('dbp_mvol') || '50');
+  totalKills = parseInt(localStorage.getItem('dbp_kills') || '0');
+  totalGames = parseInt(localStorage.getItem('dbp_games') || '0');
 
-  document.getElementById('volumeSlider').value     = volume;
-  document.getElementById('volumeVal').textContent  = volume;
-  document.getElementById('musicSlider').value      = musicVolume;
-  document.getElementById('musicVal').textContent   = musicVolume;
+  document.getElementById('volumeSlider').value = volume;
+  document.getElementById('volumeVal').textContent = volume;
+  document.getElementById('musicSlider').value = musicVolume;
+  document.getElementById('musicVal').textContent = musicVolume;
   document.getElementById('menuHiScore').textContent = hiScore.toLocaleString();
-  document.getElementById('statKills').textContent   = totalKills.toLocaleString();
-  document.getElementById('statGames').textContent   = totalGames.toLocaleString();
-  document.getElementById('statHi').textContent      = hiScore.toLocaleString();
+  document.getElementById('statKills').textContent = totalKills.toLocaleString();
+  document.getElementById('statGames').textContent = totalGames.toLocaleString();
+  document.getElementById('statHi').textContent = hiScore.toLocaleString();
   applyMusicVolume();
-  
+
   // Update icons if functions exist (from index.html)
   if (typeof updateVolIcon === 'function') updateVolIcon(volume);
   if (typeof updateMusicIcon === 'function') updateMusicIcon(musicVolume);
 }
 
 function savePersisted() {
-  localStorage.setItem('dbp_hi',    hiScore);
-  localStorage.setItem('dbp_vol',   volume);
-  localStorage.setItem('dbp_mvol',  musicVolume);
+  localStorage.setItem('dbp_hi', hiScore);
+  localStorage.setItem('dbp_vol', volume);
+  localStorage.setItem('dbp_mvol', musicVolume);
   localStorage.setItem('dbp_kills', totalKills);
   localStorage.setItem('dbp_games', totalGames);
 }
@@ -443,37 +443,37 @@ function setMusicVolume(v) {
 /* ── Game State Factory ───────────────────────────────────── */
 function mkState() {
   return {
-    cannon:      { x: GAME_W / 2, w: 52, h: 70 },
-    bullets:     [],
-    enemies:     [],
-    bombs:       [],
+    cannon: { x: GAME_W / 2, w: 52, h: 70 },
+    bullets: [],
+    enemies: [],
+    bombs: [],
     supplyDrops: [],
-    explosions:  [],
-    particles:   [],
-    score:       0,
-    lives:       MAX_LIVES,
-    over:        false,
-    wave:        1,
-    frame:       0,
-    invincible:  0,
-    newRecord:   false,
+    explosions: [],
+    particles: [],
+    score: 0,
+    lives: MAX_LIVES,
+    over: false,
+    wave: 1,
+    frame: 0,
+    invincible: 0,
+    newRecord: false,
     lastWaveDropped: 0,
   };
 }
 
 /* ── Game start / stop ────────────────────────────────────── */
-const canvas  = document.getElementById('gameCanvas');
-const gctx    = canvas.getContext('2d');
+const canvas = document.getElementById('gameCanvas');
+const gctx = canvas.getContext('2d');
 
 function startGame() {
   stopGame();
-  canvas.width  = GAME_W;
+  canvas.width = GAME_W;
   canvas.height = GAME_H;
 
   gameState = mkState();
-  lastShot  = 0;
+  lastShot = 0;
   lastSpawn = 0;
-  paused    = false;
+  paused = false;
   quizActive = false;
 
   updateHUD();
@@ -482,7 +482,7 @@ function startGame() {
   document.getElementById('quizOverlay').classList.remove('visible');
 
   document.addEventListener('keydown', onKeyDown);
-  document.addEventListener('keyup',   onKeyUp);
+  document.addEventListener('keyup', onKeyUp);
 
   totalGames++;
   savePersisted();
@@ -499,7 +499,7 @@ function restartGame() {
 function stopGame() {
   if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
   document.removeEventListener('keydown', onKeyDown);
-  document.removeEventListener('keyup',   onKeyUp);
+  document.removeEventListener('keyup', onKeyUp);
   keys = {};
   gameState = null;
   quizActive = false;
@@ -509,7 +509,7 @@ function stopGame() {
 /* ── Input ────────────────────────────────────────────────── */
 function onKeyDown(e) {
   keys[e.code] = true;
-  if (['Space','ArrowLeft','ArrowRight','ArrowUp'].includes(e.code)) e.preventDefault();
+  if (['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp'].includes(e.code)) e.preventDefault();
 
   if (e.code === 'Escape' || e.code === 'KeyP') {
     if (gameState && !gameState.over) togglePause();
@@ -526,26 +526,26 @@ function togglePause() {
 
 /* ── Spawn helpers ────────────────────────────────────────── */
 function spawnEnemy(st) {
-  const dir   = Math.random() > 0.5 ? 1 : -1;
-  const x     = dir === 1 ? -150 : GAME_W + 20;
-  const y     = 30 + Math.random() * 160;
-  const speed = 0.9 + st.wave * 0.18 + Math.random() * 0.5;
+  const dir = Math.random() > 0.5 ? 1 : -1;
+  const x = dir === 1 ? -150 : GAME_W + 20;
+  const y = 30 + Math.random() * 160;
+  const speed = 0.7 + st.wave * 0.15 + Math.random() * 0.4; // was 0.9+wave*0.18+rand*0.5
 
-  const hp = (st.wave >= 5 && Math.random() > 0.6) ? 2 : 1;
+  const hp = (st.wave >= 7 && Math.random() > 0.65) ? 2 : 1; // was wave>=5, rand>0.6
 
   st.enemies.push({
     x, y, w: 140, h: 56,
     dir, speed, hp,
-    bombTimer: 70 + Math.random() * 100,
+    bombTimer: 110 + Math.random() * 120 + Math.max(0, (6 - st.wave) * 20), // was 70+rand*100
     flashTimer: 0,
   });
 }
 
 function spawnBomb(enemy, st) {
   st.bombs.push({
-    x:  enemy.x + enemy.w / 2 - 12,
-    y:  enemy.y + enemy.h,
-    w:  24, h: 64,
+    x: enemy.x + enemy.w / 2 - 12,
+    y: enemy.y + enemy.h,
+    w: 24, h: 64,
     vy: BOMB_FALL_INIT + Math.random() * 0.8,
     angle: 0,
   });
@@ -580,7 +580,7 @@ function addExplosion(x, y, radius, colorA, colorB, st) {
 function updateHUD() {
   if (!gameState) return;
   document.getElementById('scoreDisplay').textContent = gameState.score.toLocaleString();
-  document.getElementById('waveDisplay').textContent  = gameState.wave;
+  document.getElementById('waveDisplay').textContent = gameState.wave;
 
   const hearts = '❤'.repeat(gameState.lives) + '♡'.repeat(MAX_LIVES - gameState.lives);
   document.getElementById('livesDisplay').textContent = hearts;
@@ -605,10 +605,10 @@ function endGame(st) {
     st.newRecord = true;
     savePersisted();
     document.getElementById('menuHiScore').textContent = hiScore.toLocaleString();
-    document.getElementById('statHi').textContent      = hiScore.toLocaleString();
+    document.getElementById('statHi').textContent = hiScore.toLocaleString();
   }
 
-  document.getElementById('finalScore').textContent    = st.score.toLocaleString();
+  document.getElementById('finalScore').textContent = st.score.toLocaleString();
   document.getElementById('hiScoreDisplay').textContent = hiScore.toLocaleString();
   document.getElementById('newRecordMsg').style.display = st.newRecord ? 'block' : 'none';
   document.getElementById('gameOverOverlay').classList.add('visible');
@@ -620,8 +620,8 @@ function endGame(st) {
 // Pre-generate static battlefield elements (craters, trees, debris)
 const BATTLEFIELD = (() => {
   const craters = [];
-  const trees   = [];
-  const debris  = [];
+  const trees = [];
+  const debris = [];
   const rng = (min, max) => min + Math.random() * (max - min);
 
   for (let i = 0; i < 9; i++) {
@@ -644,17 +644,17 @@ const BATTLEFIELD = (() => {
 function drawBackground(frame) {
   /* ── Night sky ── */
   const sky = gctx.createLinearGradient(0, 0, 0, GAME_H - 55);
-  sky.addColorStop(0,    '#03030c');
-  sky.addColorStop(0.5,  '#060618');
-  sky.addColorStop(1,    '#0e1a10');
+  sky.addColorStop(0, '#03030c');
+  sky.addColorStop(0.5, '#060618');
+  sky.addColorStop(1, '#0e1a10');
   gctx.fillStyle = sky;
   gctx.fillRect(0, 0, GAME_W, GAME_H);
 
   /* ── Stars ── */
   gctx.fillStyle = 'rgba(220,220,255,0.55)';
   for (let i = 0; i < 55; i++) {
-    const sx   = ((i * 197 + frame * 0.04) % GAME_W);
-    const sy   = (i * 73 % (GAME_H - 120));
+    const sx = ((i * 197 + frame * 0.04) % GAME_W);
+    const sy = (i * 73 % (GAME_H - 120));
     const size = (i % 4 === 0) ? 1.5 : 1;
     gctx.fillRect(sx, sy, size, size);
   }
@@ -673,7 +673,7 @@ function drawBackground(frame) {
 
   /* ── Distant smoke columns (từ trận đánh trước) ── */
   const smokes = [
-    { x: 90,  baseY: GAME_H - 55 },
+    { x: 90, baseY: GAME_H - 55 },
     { x: 310, baseY: GAME_H - 55 },
     { x: 560, baseY: GAME_H - 55 },
     { x: 680, baseY: GAME_H - 55 },
@@ -681,8 +681,8 @@ function drawBackground(frame) {
   smokes.forEach((s, si) => {
     for (let i = 0; i < 7; i++) {
       const drift = Math.sin(frame * 0.008 + si * 1.3 + i * 0.4) * 6;
-      const gy    = s.baseY - i * 18;
-      const gr    = 10 + i * 3;
+      const gy = s.baseY - i * 18;
+      const gr = 10 + i * 3;
       const alpha = (0.14 - i * 0.018) * (0.7 + 0.3 * Math.sin(frame * 0.02 + si));
       gctx.beginPath();
       gctx.arc(s.x + drift, gy, gr, 0, Math.PI * 2);
@@ -731,9 +731,9 @@ function drawBackground(frame) {
 
   /* ── Mặt đất — đồng cỏ ── */
   const ground = gctx.createLinearGradient(0, groundY, 0, GAME_H);
-  ground.addColorStop(0,   '#1a2410');
+  ground.addColorStop(0, '#1a2410');
   ground.addColorStop(0.4, '#141c0c');
-  ground.addColorStop(1,   '#0e1408');
+  ground.addColorStop(1, '#0e1408');
   gctx.fillStyle = ground;
   gctx.fillRect(0, groundY, GAME_W, GAME_H - groundY);
 
@@ -783,10 +783,10 @@ function drawBackground(frame) {
 /* ── Supply Drop ──────────────────────────────────────────── */
 function spawnSupplyDrop(st) {
   st.supplyDrops.push({
-    x:  80 + Math.random() * (GAME_W - 160),
-    y:  -90,
-    w:  72,
-    h:  90,
+    x: 80 + Math.random() * (GAME_W - 160),
+    y: -90,
+    w: 72,
+    h: 90,
     vy: 1.2 + Math.random() * 0.5,
     sway: 0,
     swayAngle: Math.random() * Math.PI * 2,
@@ -939,9 +939,9 @@ function gameLoop(timestamp) {
   }
 
   /* ── Spawn enemies (tần suất tăng theo đợt) ── */
-  const spawnRate = Math.max(35, 210 - st.wave * 16);
+  const spawnRate = Math.max(38, 240 - st.wave * 16); // was max(35, 210-wave*16)
   if (st.frame - lastSpawn > spawnRate && !st.over) {
-    const batch = st.wave >= 9 ? 3 : st.wave >= 5 ? 2 : 1;
+    const batch = st.wave >= 10 ? 3 : st.wave >= 7 ? 2 : 1; // was 9/5 → now 10/7
     for (let i = 0; i < batch; i++) spawnEnemy(st);
     lastSpawn = st.frame;
   }
@@ -959,15 +959,15 @@ function gameLoop(timestamp) {
     e.bombTimer--;
     if (e.bombTimer <= 0 && !st.over) {
       spawnBomb(e, st);
-      e.bombTimer = 65 + Math.random() * 80;
+      e.bombTimer = 90 + Math.random() * 100; // was 65+rand*80
     }
   });
   st.enemies = st.enemies.filter(e => e.x > -220 && e.x < GAME_W + 220);
 
   /* ── Update bombs ── */
   st.bombs.forEach(b => {
-    b.y     += b.vy;
-    b.vy     = Math.min(b.vy + BOMB_ACCEL, BOMB_FALL_MAX);
+    b.y += b.vy;
+    b.vy = Math.min(b.vy + BOMB_ACCEL, BOMB_FALL_MAX);
     b.angle += 0.02;
   });
   st.bombs = st.bombs.filter(b => b.y < GAME_H + 80);
@@ -977,8 +977,8 @@ function gameLoop(timestamp) {
 
   /* ── Update particles ── */
   st.particles.forEach(p => {
-    p.x  += p.vx;
-    p.y  += p.vy;
+    p.x += p.vx;
+    p.y += p.vy;
     p.vy += 0.1;
     p.life--;
   });
@@ -1111,7 +1111,7 @@ function gameLoop(timestamp) {
 
   /* Cannon */
   const cannonY = GAME_H - 55 - st.cannon.h;
-  const flash   = st.invincible > 0 && st.invincible % 8 < 4;
+  const flash = st.invincible > 0 && st.invincible % 8 < 4;
   if (!st.over || !flash) {
     gctx.save();
     if (flash) gctx.globalAlpha = 0.35;
