@@ -809,6 +809,262 @@ input[type="range"]::-webkit-slider-thumb:hover {
   opacity: 0.85;
 }
 
+/* ── Victory Overlay ──────────────────────────────────────── */
+#victoryOverlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 30%, rgba(30, 20, 0, 0.97) 0%, rgba(5, 5, 15, 0.99) 100%);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+  gap: 0;
+  overflow: hidden;
+  animation: vic-appear 0.8s ease forwards;
+}
+
+#victoryOverlay.visible {
+  display: flex;
+}
+
+@keyframes vic-appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Floating star particles */
+.vic-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vic-star-particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: vic-float linear infinite;
+  opacity: 0;
+}
+
+@keyframes vic-float {
+  0% {
+    transform: translateY(110%) scale(0);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  90% {
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: translateY(-20px) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* Badge */
+.vic-badge {
+  font-size: 10px;
+  letter-spacing: 5px;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  animation: vic-fadein 0.6s 0.3s both;
+}
+
+/* Title block */
+.vic-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  animation: vic-fadein 0.7s 0.5s both;
+}
+
+.vic-line-deco {
+  width: 200px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.vic-title {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 6vw, 52px);
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 18px rgba(240, 192, 64, 0.8),
+    0 0 40px rgba(240, 192, 64, 0.4);
+  animation: vic-glow 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes vic-glow {
+  from {
+    text-shadow: 0 0 14px rgba(240, 192, 64, 0.7), 0 0 30px rgba(240, 192, 64, 0.3);
+  }
+
+  to {
+    text-shadow: 0 0 28px rgba(240, 192, 64, 1), 0 0 60px rgba(240, 192, 64, 0.6);
+  }
+}
+
+.vic-subtitle {
+  font-size: 12px;
+  letter-spacing: 5px;
+  color: #c09840;
+  text-transform: uppercase;
+}
+
+/* Quote */
+.vic-quote {
+  font-size: 13px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  font-style: italic;
+  margin-bottom: 18px;
+  text-align: center;
+  animation: vic-fadein 0.7s 0.7s both;
+}
+
+/* Stats row */
+.vic-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 14px;
+  padding: 14px 32px;
+  border: 1px solid var(--border-gold);
+  background: rgba(240, 192, 64, 0.04);
+  animation: vic-fadein 0.7s 0.9s both;
+}
+
+.vic-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.vic-stat-val {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+
+.vic-stat-lbl {
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.vic-stat-divider {
+  width: 1px;
+  height: 40px;
+  background: var(--border-gold);
+}
+
+/* Medal line */
+.vic-medal {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: var(--green);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  animation: vic-fadein 0.7s 1.1s both;
+}
+
+.vic-new-record {
+  font-size: 12px;
+  color: #ffdd44;
+  letter-spacing: 4px;
+  margin-bottom: 4px;
+  animation: blink 0.9s step-end infinite, vic-fadein 0.5s 1.2s both;
+}
+
+/* History text */
+.vic-history {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.9;
+  text-align: center;
+  letter-spacing: 1px;
+  margin-bottom: 20px;
+  padding: 12px 20px;
+  border-left: 2px solid var(--gold-dark);
+  animation: vic-fadein 0.7s 1.3s both;
+}
+
+.vic-history strong {
+  color: var(--gold-dim);
+}
+
+/* Buttons */
+.vic-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  animation: vic-fadein 0.7s 1.5s both;
+}
+
+.vic-btn {
+  background: transparent;
+  border: 1px solid var(--border-gold);
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 3px;
+  padding: 11px 0;
+  width: 220px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.vic-btn.primary {
+  border-color: var(--gold);
+  font-weight: bold;
+}
+
+.vic-btn:hover {
+  background: var(--gold);
+  color: var(--bg-deep);
+}
+
+@keyframes vic-fadein {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* ── Scrollbar (panel) ────────────────────────────────────── */
 * {
   scrollbar-width: thin;

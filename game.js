@@ -478,6 +478,7 @@ function startGame() {
 
   updateHUD();
   document.getElementById('gameOverOverlay').classList.remove('visible');
+  document.getElementById('victoryOverlay').classList.remove('visible');
   document.getElementById('pauseOverlay').classList.remove('visible');
   document.getElementById('quizOverlay').classList.remove('visible');
 
@@ -614,7 +615,46 @@ function endGame(st) {
   document.getElementById('gameOverOverlay').classList.add('visible');
 }
 
-/* ── Draw helpers ─────────────────────────────────────────── */
+/* ── Victory ──────────────────────────────────────────────── */
+function spawnVictoryStars() {
+  const container = document.getElementById('vicStars');
+  container.innerHTML = '';
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement('div');
+    el.className = 'vic-star-particle';
+    el.style.left = Math.random() * 100 + '%';
+    el.style.bottom = '0';
+    el.style.animationDelay = (Math.random() * 4) + 's';
+    el.style.animationDuration = (3 + Math.random() * 4) + 's';
+    el.style.width = (2 + Math.random() * 4) + 'px';
+    el.style.height = el.style.width;
+    container.appendChild(el);
+  }
+}
+
+function endVictory(st) {
+  st.over = true;
+  savePersisted();
+
+  if (st.score > hiScore) {
+    hiScore = st.score;
+    st.newRecord = true;
+    savePersisted();
+    document.getElementById('menuHiScore').textContent = hiScore.toLocaleString();
+    document.getElementById('statHi').textContent = hiScore.toLocaleString();
+  }
+
+  document.getElementById('vicScore').textContent = st.score.toLocaleString();
+  document.getElementById('vicNewRecord').style.display = st.newRecord ? 'block' : 'none';
+
+  spawnVictoryStars();
+  document.getElementById('victoryOverlay').classList.add('visible');
+  playSound('wave');
+  setTimeout(() => playSound('wave'), 400);
+  setTimeout(() => playSound('wave'), 800);
+}
+
+
 /* ── Background: Đồng cỏ chiến trường ────────────────────── */
 
 // Pre-generate static battlefield elements (craters, trees, debris)
@@ -892,14 +932,22 @@ function gameLoop(timestamp) {
 
   /* ── Wave logic ── */
   if (st.frame % WAVE_INTERVAL === 0 && !st.over) {
-    st.wave = Math.min(12, st.wave + 1);
-    showWaveFlash(st.wave);
-    updateHUD();
-    /* Drop 1 supply crate per wave */
-    if (st.wave > st.lastWaveDropped) {
-      st.lastWaveDropped = st.wave;
-      setTimeout(() => { if (gameState) spawnSupplyDrop(gameState); }, 1200);
+    if (st.wave < 12) {
+      st.wave = st.wave + 1;
+      showWaveFlash(st.wave);
+      updateHUD();
+      /* Drop 1 supply crate per wave */
+      if (st.wave > st.lastWaveDropped) {
+        st.lastWaveDropped = st.wave;
+        setTimeout(() => { if (gameState) spawnSupplyDrop(gameState); }, 1200);
+      }
     }
+  }
+
+  /* ── Victory check: survived all 12 waves ── */
+  if (!st.over && st.wave >= 12 && st.frame >= WAVE_INTERVAL * 12) {
+    endVictory(st);
+    return;
   }
 
   /* ── Update supply drops ── */
